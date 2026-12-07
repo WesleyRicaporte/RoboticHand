@@ -141,3 +141,52 @@ GPIO Zero and lgpio are used to generate PWM signals for controlling the five se
 The project dependencies and their versions are documented in the `requirements.txt` file included in this repository. The pretrained MediaPipe model is located in the `models` directory.
 
 After the initial software installation, the robotic hand can operate without an external computer or internet connection.
+
+### 2.4 System Architecture
+
+The system combines image processing, gesture recognition, and servo control on a single Raspberry Pi 5. The software is divided into several Python files, each responsible for a specific part of the system. This modular approach makes the program easier to understand, troubleshoot, and maintain.
+
+#### Software Structure
+
+| File | Description |
+|---|---|
+| `hand_tracking.py` | Captures camera frames, detects hand landmarks, and manages the web interface |
+| `gesture_recognition.py` | Classifies gestures based on detected hand landmarks |
+| `servo_control.py` | Converts gesture commands into calibrated servo movements |
+| `servo_calibration.py` | Allows individual servo positions to be adjusted and saved |
+| `gesture_test.py` | Allows manual testing of gestures without using the camera |
+| `servo_positions.json` | Stores individual servo calibration values |
+| `requirements.txt` | Documents the required Python libraries |
+| `models/` | Contains the pretrained MediaPipe hand landmark model |
+| `setup/` | Contains the Linux service and desktop shortcuts |
+
+#### System Flow
+
+The USB camera continuously captures images of the user's hand. Each image is processed using OpenCV and passed to MediaPipe for hand landmark detection.
+
+The detected landmarks are evaluated by the gesture recognition algorithm, which returns a gesture number corresponding to one of ten predefined gestures.
+
+When a new gesture is recognized, the servo controller retrieves the required finger positions and their calibrated angles. PWM signals are then generated through the Raspberry Pi GPIO pins to move the robotic hand.
+
+The processed camera frames are also displayed through a local web interface. The web server operates in a separate thread, allowing gesture recognition and servo control to continue independently of the browser.
+
+#### System Block Diagram
+
+```mermaid
+flowchart TD
+    A[USB Camera] --> B[Image Capture and Preprocessing]
+    B --> C[MediaPipe Hand Landmark Detection]
+    C --> D[Gesture Recognition]
+    D --> E[Servo Controller]
+    F[Saved Calibration Values] --> E
+    E --> G[GPIO PWM Signals]
+    G --> H[Robotic Hand]
+    D --> I[Processed Camera Frame]
+    I --> J[Local Web Interface]
+    K[Servo Calibration Program] --> F
+    L[Manual Gesture Test] --> E
+```
+
+*Figure 2. System architecture and information flow.*
+
+Unlike the original project, all processing and control operations are performed on the Raspberry Pi. This eliminates the need for serial communication between a computer and an Arduino.
