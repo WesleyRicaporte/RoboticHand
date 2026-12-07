@@ -116,5 +116,28 @@ Removable connectors allow individual servos to be disconnected for maintenance,
 
 The external 5V supply is not connected to the Raspberry Pi's 5V pins. Only the ground connection is shared between the two power supplies.
 
-Before applying power, all connections should be checked with a multimeter to verify continuity, correct polarity, and the absence of short circuits.
+### 2.3 Software Environment
 
+The software was developed using Python on a Raspberry Pi 5 running Debian Linux. Visual Studio Code and Remote SSH were used to develop, modify, and test the programs directly on the Raspberry Pi.
+
+A Python virtual environment was created to manage project dependencies while allowing access to the system-installed GPIO libraries.
+
+#### Software and Dependencies
+
+| Software | Version | Purpose |
+|---|---|---|
+| Debian Linux | 13.8 (Trixie) | Operating system |
+| Python | 3.13.5 | Primary programming language |
+| OpenCV | 5.1.0 | Image capture, processing, and visualization |
+| MediaPipe | 1.3.0 | Hand landmark detection and tracking |
+| NumPy | 2.2.4 | Numerical operations and image arrays |
+| GPIO Zero | 2.0.1 | Servo control through GPIO pins |
+| lgpio | 0.2.2.0 | Low-level GPIO interface |
+
+OpenCV is responsible for capturing and processing images from the USB camera. MediaPipe uses a pretrained hand landmark detection model to identify 21 landmarks on the user's hand. These landmarks are then processed by a rule-based gesture recognition algorithm.
+
+GPIO Zero and lgpio are used to generate PWM signals for controlling the five servo motors directly from the Raspberry Pi.
+
+The project dependencies and their versions are documented in the `requirements.txt` file included in this repository. The pretrained MediaPipe model is located in the `models` directory.
+
+After the initial software installation, the robotic hand can operate without an external computer or internet connection.
