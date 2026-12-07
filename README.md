@@ -190,3 +190,415 @@ flowchart TD
 *Figure 2. System architecture and information flow.*
 
 Unlike the original project, all processing and control operations are performed on the Raspberry Pi. This eliminates the need for serial communication between a computer and an Arduino.
+
+### 2.5 Image Processing and Hand Tracking
+
+The USB camera captures a continuous sequence of images using OpenCV. Each image is represented as a multidimensional array containing pixel intensity values for three color channels.
+
+#### Camera Configuration
+
+The camera was configured using the following parameters:
+
+| Parameter | Value |
+|---|---|
+| Resolution | 640 x 480 pixels |
+| Requested Frame Rate | 30 FPS |
+| Video Format | MJPEG |
+| Camera Interface | Video4Linux2 |
+| Requested Buffer Size | 1 frame |
+
+A resolution of 640 x 480 was selected to balance image quality and computational requirements. A small camera buffer was requested to reduce delays caused by previously captured frames.
+
+#### Image Preprocessing
+
+Before performing hand landmark detection, each image undergoes two preprocessing operations:
+
+1. Horizontal image flipping to provide a mirrored view of the user's hand.
+2. Color space conversion from BGR to RGB, which is required by MediaPipe.
+
+The following OpenCV functions perform these operations:
+
+```python
+img = cv2.flip(img, 1)
+rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+```
+
+The processed image is then converted into a MediaPipe image object and passed to the hand landmark detection model.
+
+
+#### Hand Landmark Detection
+
+MediaPipe Hand Landmarker uses a pretrained machine learning model to detect 21 landmarks representing different locations on the human hand, including the wrist, finger joints, and fingertips.
+
+<p align="center">
+  <img src="images/hand_landmarks.png" width="500" alt="MediaPipe hand landmarks">
+</p>
+
+<p align="center">
+  <em>Figure 3. MediaPipe's 21 hand landmarks.</em>
+</p>
+
+Image Source: [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)
+
+The model was configured to operate in VIDEO mode using the following parameters:
+
+
+| Parameter | Value |
+|---|---|
+| Running Mode | VIDEO |
+| Maximum Number of Hands | 1 |
+| Minimum Detection Confidence | 0.5 |
+| Minimum Hand Presence Confidence | 0.5 |
+| Minimum Tracking Confidence | 0.5 |
+
+Each frame is assigned an increasing timestamp in milliseconds, allowing MediaPipe to process consecutive video frames.
+
+MediaPipe provides normalized landmark coordinates. For visualization and distance calculations, the horizontal and vertical coordinates are converted into pixel coordinates using the image width and height:
+
+$$
+x_{pixel} = x_{normalized} \cdot W
+$$
+
+$$
+y_{pixel} = y_{normalized} \cdot H
+$$
+
+where W and H represent the image width and height.
+
+The detected landmarks are connected using lines to display a visual representation of the hand skeleton. The program is configured to recognize gestures performed with the right hand while the palm faces the camera.
+
+#### Frame Rate Calculation and Filtering
+
+The processing frame rate is calculated using the elapsed time between consecutive processed frames:
+
+$$
+FPS = \frac{1}{\Delta t}
+$$
+
+Because the instantaneous frame rate can fluctuate, an exponential moving average is applied to produce a more stable displayed frame rate.
+
+$$
+y[n] = 0.9y[n-1] + 0.1x[n]
+$$
+
+where:
+
+- $x[n]$ is the current instantaneous frame rate.
+- $y[n-1]$ is the previous filtered frame rate.
+- $y[n]$ is the updated filtered frame rate.
+
+This is a first-order infinite impulse response (IIR) low-pass filter. The previous output is weighted by 0.9, while the current measurement is weighted by 0.1.
+
+The filter reduces rapid fluctuations in the displayed frame rate without requiring a large buffer of previous measurements. It is applied only to the frame rate measurement and does not affect gesture classification.
+
+#### Image Compression and Visualization
+
+After processing, the camera image contains the detected hand landmarks, recognized gesture, command number, and filtered frame rate.
+
+The image is encoded into JPEG format with a quality setting of 80 and made available to the local web interface. Camera processing continues independently of whether the web interface is open.
+
+
+### 2.6 Gesture Recognition
+
+The gesture recognition algorithm was adapted from the original ArduinoRoboticHandControl project. Rather than training a separate machine learning model for gesture classification, the algorithm uses the landmark coordinates provided by MediaPipe and applies predefined logical conditions.
+
+#### Finger Position Detection
+
+The index, middle, ring, and pinky fingers are classified as extended or contracted by comparing the vertical coordinate of each fingertip to its proximal interphalangeal (PIP) joint.
+
+Since image coordinates increase downward, a finger is classified as extended when the vertical coordinate of its fingertip is less than that of its PIP joint.
+
+| Finger | Fingertip Landmark | PIP Joint Landmark |
+|---|---:|---:|
+| Index | 8 | 6 |
+| Middle | 12 | 10 |
+| Ring | 16 | 14 |
+| Pinky | 20 | 18 |
+
+For example, the index finger is classified using the following condition:
+
+```python
+index_up = lm[8].y < lm[6].y
+```
+
+The same approach is applied to the remaining three fingers.
+
+The thumb requires a different comparison because its movement is primarily horizontal when the palm faces the camera. The horizontal coordinates of landmarks 4 and 3 are compared, with the direction of the comparison depending on handedness.
+
+#### Gesture Classification
+
+After determining the individual finger positions, Boolean logic is used to classify ten predefined gestures. The OK gesture also uses a normalized distance comparison between the thumb and index fingertips.
+
+| Command | Gesture |
+|---:|---|
+| 0 | Fist |
+| 1 | One |
+| 2 | Peace |
+| 3 | Three |
+| 4 | Four |
+| 5 | Open Hand |
+| 6 | Hang Loose |
+| 7 | Love You |
+| 8 | OK |
+| 9 | Pointing Up |
+
+For example, the Peace gesture is recognized when the index and middle fingers are extended while the thumb, ring, and pinky fingers are contracted.
+
+```python
+if not thumb_up and index_up and middle_up and not ring_up and not pinky_up:
+    return 2, "Gesture 2: Two / Peace"
+```
+
+The algorithm returns a gesture number and description. The gesture number is passed to the servo controller, while the description is displayed on the processed camera image.
+
+If the detected finger positions do not match a predefined gesture, no new servo command is sent. Repeated gesture commands are also avoided by comparing the recognized gesture with the previous command.
+
+#### Algorithm Limitations
+
+The algorithm relies primarily on two-dimensional landmark comparisons. As a result, recognition accuracy can be affected by hand rotation and palm orientation.
+
+The system is therefore configured to recognize gestures performed with the right hand while the palm faces the camera.
+
+
+### 2.7 PWM Servo Control
+
+The five SG90 servo motors are controlled using pulse width modulation (PWM) signals generated through the Raspberry Pi GPIO pins. PWM controls the position of each servo by changing the width of a repeating digital pulse.
+
+The GPIO Zero library is used to convert commanded servo angles into the corresponding PWM signals.
+
+#### PWM Configuration
+
+| Parameter | Value |
+|---|---:|
+| Minimum Pulse Width | 1.0 ms |
+| Maximum Pulse Width | 2.2 ms |
+| PWM Period | 20 ms |
+| PWM Frequency | 50 Hz |
+| Commanded Angle Range | 0 to 180 degrees |
+
+The PWM frequency is calculated using:
+
+$$
+f = \frac{1}{T} = \frac{1}{0.020} = 50 \text{ Hz}
+$$
+
+The frequency remains constant while the pulse width changes depending on the commanded servo angle.
+
+| Commanded Angle | Pulse Width |
+|---:|---:|
+| 0° | 1.0 ms |
+| 90° | 1.6 ms |
+| 180° | 2.2 ms |
+
+The pulse width limits were determined through testing to provide an appropriate range of motion for the servo motors.
+
+#### Servo Movement
+
+Each recognized gesture is assigned a combination of extended and contracted finger positions. The servo controller loads the calibrated angles and generates the corresponding PWM signals.
+
+The program keeps track of previously commanded finger positions to avoid unnecessary repeated commands.
+
+Unlike the original project, the Raspberry Pi generates the PWM signals directly, eliminating the need for an Arduino.
+
+### 2.8 Servo Calibration
+
+Each finger requires different servo angles to fully extend and contract due to differences in fishing line tension, servo placement, and the mechanical assembly.
+
+A separate calibration program, `servo_calibration.py`, was developed to allow the user to adjust each servo individually without modifying the source code.
+
+The calibration program allows the user to select a finger, enter a specific servo angle, and make adjustments until the desired finger position is reached.
+
+#### Calibration Commands
+
+| Command | Function |
+|---|---|
+| 0 to 180 | Set the commanded servo angle |
+| + / - | Adjust the angle by 5 degrees |
+| ++ / -- | Adjust the angle by 1 degree |
+| up | Save the extended position |
+| down | Save the contracted position |
+| ok | Save the intermediate index finger position |
+| stop | Release the servo |
+| back | Return to the main menu |
+
+The calibrated positions are saved in `servo_positions.json`. The main servo controller automatically loads these values when the program starts.
+
+The calibration program also checks that the saved angles are within the configured range and that the contracted position is less than the extended position.
+
+Storing the calibration values separately from the source code makes the system easier to maintain. If a servo is replaced or the fishing line tension is adjusted, the affected finger can be recalibrated without changing the gesture recognition or servo control programs.
+
+During calibration, the user must observe the physical movement of each finger to avoid excessive tension, mechanical collisions, or servo stalling.
+
+Proper servo calibration minimizes interference between fingers. The servo controller also includes a movement sequence to reduce the risk of collisions between the thumb and middle finger.
+
+### 2.9 Standalone Operation and User Interface
+
+One of the main objectives of this project was to allow the robotic hand to operate independently without requiring an external computer or Arduino.
+
+A systemd service was created to allow the hand tracking program to run in the background on the Raspberry Pi. The service can be started and stopped without opening the Python source code or manually activating the virtual environment.
+
+Three desktop shortcuts were created to simplify operation:
+
+| Shortcut | Function |
+|---|---|
+| Start Robotic Hand | Starts gesture recognition and servo control |
+| Stop Robotic Hand | Stops the program and releases GPIO resources |
+| View Robotic Hand | Opens the live camera preview |
+
+The user interface was developed using HTML and CSS and is hosted locally on the Raspberry Pi using Python's HTTP server.
+
+The interface can be accessed through a web browser at:
+
+http://localhost:8080
+
+The interface displays the following information:
+
+- Live camera feed
+- Detected hand landmarks
+- Recognized gesture
+- Gesture command number
+- Processing frame rate
+
+The web server operates in a separate thread, allowing gesture recognition and servo control to continue even when the browser is closed.
+
+The robotic hand does not start automatically when the Raspberry Pi boots. This allows the Raspberry Pi to be used for other applications when the robotic hand is not needed.
+
+### 2.10 Installation and Setup Instructions
+
+The following instructions describe how to install, configure, and operate the robotic hand on a Raspberry Pi 5.
+
+#### Step 1: Clone the Repository
+
+Open a terminal on the Raspberry Pi and run:
+
+```bash
+cd ~
+git clone https://github.com/WesleyRicaporte/RoboticHand.git
+cd RoboticHand
+```
+
+Access to the repository is required if it is private.
+
+#### Step 2: Install System Dependencies
+
+```bash
+sudo apt update
+sudo apt install python3-venv python3-pip python3-numpy python3-gpiozero python3-lgpio git
+```
+
+#### Step 3: Create a Virtual Environment
+
+```bash
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+```
+
+The system-site-packages option allows the virtual environment to access the GPIO libraries installed on the Raspberry Pi.
+
+#### Step 4: Install Python Dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The required MediaPipe hand landmark model is included in the models directory.
+
+#### Step 5: Connect the Hardware
+
+Connect the USB camera and the five servo motors according to the GPIO pin assignments provided in Section 2.2.
+
+Use a separate 5V power supply for the servo motors and connect its ground to the Raspberry Pi ground. Verify all electrical connections before applying power.
+
+#### Step 6: Calibrate the Servos
+
+Run the calibration program:
+
+```bash
+python servo_calibration.py
+```
+
+Select each finger and determine its extended and contracted positions. Save the corresponding angles using the calibration commands described in Section 2.8.
+
+The index finger also requires an intermediate position for the OK gesture.
+
+Adjust the angles gradually and observe the physical movement to avoid excessive tension or mechanical interference.
+
+#### Step 7: Test the Gestures
+
+Run the manual gesture testing program:
+
+```bash
+python gesture_test.py
+```
+
+Select each gesture individually to verify that the robotic hand performs the correct movements before using camera-based control.
+
+#### Step 8: Run Hand Gesture Recognition
+
+```bash
+python hand_tracking.py
+```
+
+Open a web browser on the Raspberry Pi and navigate to:
+
+http://localhost:8080
+
+The robotic hand should respond to recognized gestures while displaying the processed camera feed.
+
+Press Ctrl+C in the terminal to stop the program.
+
+#### Step 9: Configure Standalone Operation (Optional)
+
+The setup directory contains the systemd service and desktop shortcuts.
+
+Open the service configuration:
+
+```bash
+nano setup/robotic-hand.service
+```
+
+Modify the User, WorkingDirectory, and ExecStart fields to match the username and project location on the Raspberry Pi.
+
+Install the service:
+
+```bash
+sudo cp setup/robotic-hand.service /etc/systemd/system/
+sudo systemctl daemon-reload
+```
+
+Start the robotic hand:
+
+```bash
+sudo systemctl start robotic-hand
+```
+
+Stop the robotic hand:
+
+```bash
+sudo systemctl stop robotic-hand
+```
+
+The service should remain disabled at startup so that the Raspberry Pi can be used for other applications.
+
+```bash
+sudo systemctl disable robotic-hand
+```
+
+#### Step 10: Install Desktop Shortcuts (Optional)
+
+```bash
+mkdir -p ~/Desktop
+cp setup/*.desktop ~/Desktop/
+chmod +x ~/Desktop/*-robotic-hand.desktop
+```
+
+The desktop shortcuts allow the user to start the robotic hand, stop the robotic hand, and open the live camera preview without manually entering terminal commands.
+
+#### Safety and Operating Notes
+
+- Verify all electrical connections before applying power.
+- Use an external power supply for the servo motors.
+- Recalibrate the servos if the mechanical assembly is modified.
+- Stop the system if a servo stalls or produces unusual noise.
+- Stop the systemd service before running the calibration or manual testing programs.
+- Do not run multiple servo control programs simultaneously.
