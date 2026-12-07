@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.lgd-*
+archive/
+backup_working/
+original_project/
+*_backup.py
+test_image.jpg
+1.jpg
+camera_test.py
+servo_test.py
