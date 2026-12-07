@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=View Robotic Hand
+Comment=View live camera and gesture recognition
+Exec=xdg-open http://localhost:8080
+Icon=camera-web
+Terminal=false
+Type=Application

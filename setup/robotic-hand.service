@@ -1,0 +1,12 @@
+[Unit]
+Description=Robotic Hand Controller
+
+[Service]
+Type=simple
+User=tallessantos
+WorkingDirectory=/home/tallessantos/RoboticHand
+ExecStart=/home/tallessantos/RoboticHand/.venv/bin/python -u hand_tracking.py
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

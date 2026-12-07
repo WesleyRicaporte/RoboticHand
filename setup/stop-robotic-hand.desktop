@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Stop Robotic Hand
+Comment=Stop recognition and release GPIO
+Exec=sudo systemctl stop robotic-hand.service
+Icon=media-playback-stop
+Terminal=true
+Type=Application

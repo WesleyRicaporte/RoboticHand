@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Start Robotic Hand
+Comment=Start gesture recognition and servo control
+Exec=sudo systemctl start robotic-hand.service
+Icon=media-playback-start
+Terminal=true
+Type=Application
