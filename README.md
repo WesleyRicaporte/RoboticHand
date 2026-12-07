@@ -68,3 +68,53 @@ The hardware for this project consists of a Raspberry Pi 5, a USB camera, five s
 The original mechanical design was reused and repaired as needed. Each finger is controlled by an individual servo motor connected to the finger through fishing line. The servo positions are calibrated individually to account for differences in the mechanical assembly and line tension.
 
 The servo motors are powered by an external 5V power supply rather than the Raspberry Pi. This prevents the motors from drawing their operating current directly from the Raspberry Pi.
+
+### 2.2 Electrical Connections
+
+The five servo motors are controlled directly through the Raspberry Pi GPIO pins. Each servo receives an independent PWM control signal while sharing a common power and ground connection with the other servos.
+
+The servo motors are powered by an external 5V power supply to prevent excessive current draw from the Raspberry Pi. The ground of the external power supply is connected to the Raspberry Pi ground to establish a common reference for the PWM signals.
+
+#### GPIO Pin Assignments
+
+| Finger | BCM GPIO | Physical Pin |
+|---|---:|---:|
+| Thumb | GPIO 17 | 11 |
+| Index | GPIO 18 | 12 |
+| Middle | GPIO 22 | 15 |
+| Ring | GPIO 23 | 16 |
+| Pinky | GPIO 24 | 18 |
+| Common Ground | GND | 14 |
+
+BCM numbering is used throughout the Python programs.
+
+<p align="center">
+  <img src="images/raspberry_pi_5_pinout.png" width="600" alt="Raspberry Pi 5 GPIO pinout">
+</p>
+
+<p align="center">
+  <em>Figure 1. Raspberry Pi 5 GPIO pinout.</em>
+</p>
+
+Image Source: [Raspberry Pi 5 GPIO Pinout](INSERT_SOURCE_URL)
+
+#### Servo Connections
+
+Each SG90 servo has three electrical connections:
+
+| Wire Color | Function | Connection |
+|---|---|---|
+| Orange | PWM Signal | Assigned Raspberry Pi GPIO pin |
+| Red | Power | External 5V power supply |
+| Brown | Ground | Common ground |
+
+#### Power Distribution
+
+A prototyping board is used to organize the electrical connections and distribute power to the five servo motors. Separate power and ground rails provide parallel connections to each servo, while the individual PWM signals remain electrically isolated from one another.
+
+Removable connectors allow individual servos to be disconnected for maintenance, replacement, and calibration.
+
+The external 5V supply is not connected to the Raspberry Pi's 5V pins. Only the ground connection is shared between the two power supplies.
+
+Before applying power, all connections should be checked with a multimeter to verify continuity, correct polarity, and the absence of short circuits.
+
