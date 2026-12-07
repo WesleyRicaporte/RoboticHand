@@ -45,3 +45,26 @@ The main objectives of this project were to:
 - Develop a user interface for displaying the processed camera feed and recognized gestures.
 - Create a standalone system that is easy to operate, maintain, and reproduce.
 
+
+## 2. Methodology
+
+### 2.1 Hardware Components
+
+The hardware for this project consists of a Raspberry Pi 5, a USB camera, five servo motors, and a 3D-printed robotic hand from the original project. The Raspberry Pi performs both image processing and servo control, eliminating the need for a separate computer and Arduino.
+
+| Component | Quantity | Purpose |
+|---|---:|---|
+| Raspberry Pi 5 | 1 | Image processing, gesture recognition, and servo control |
+| Logitech USB Camera | 1 | Captures real-time images of the user's hand |
+| SG90 Servo Motor | 5 | Controls the movement of individual fingers |
+| 3D-Printed Robotic Hand | 1 | Mechanical structure of the robotic hand |
+| External 5V Power Supply | 1 | Provides power to the servo motors |
+| Raspberry Pi Power Supply | 1 | Provides power to the Raspberry Pi |
+| Prototyping PCB | 1 | Distributes power and routes GPIO signals |
+| Connecting Wires and Headers | As needed | Electrical connections between components |
+| Fishing Line | As needed | Transfers servo movement to the fingers |
+| Elastic Bands | As needed | Provides finger return tension |
+
+The original mechanical design was reused and repaired as needed. Each finger is controlled by an individual servo motor connected to the finger through fishing line. The servo positions are calibrated individually to account for differences in the mechanical assembly and line tension.
+
+The servo motors are powered by an external 5V power supply rather than the Raspberry Pi. This prevents the motors from drawing their operating current directly from the Raspberry Pi.
