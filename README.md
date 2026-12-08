@@ -96,7 +96,7 @@ BCM numbering is used throughout the Python programs.
   <em>Figure 1. Raspberry Pi 5 GPIO pinout.</em>
 </p>
 
-Image Source: [Raspberry Pi 5 GPIO Pinout](INSERT_SOURCE_URL)
+Image Source: [Raspberry Pi 5 GPIO Pinout] https://i0.wp.com/randomnerdtutorials.com/wp-content/uploads/2023/03/Raspberry-Pi-Pinout-Random-Nerd-Tutorials.png?resize=1024%2C576&quality=100&strip=all&ssl=1
 
 #### Servo Connections
 
@@ -115,13 +115,6 @@ A prototyping board is used to organize the electrical connections and distribut
 Removable connectors allow individual servos to be disconnected for maintenance, replacement, and calibration.
 
 The external 5V supply is not connected to the Raspberry Pi's 5V pins. Only the ground connection is shared between the two power supplies.
-
-### 2.3 Software Environment
-
-The software was developed using Python on a Raspberry Pi 5 running Debian Linux. Visual Studio Code and Remote SSH were used to develop, modify, and test the programs directly on the Raspberry Pi.
-
-A Python virtual environment was created to manage project dependencies while allowing access to the system-installed GPIO libraries.
-
 <p align="center">
   <img src="images/circuit_diagram.png" width="800" alt="Robotic hand circuit diagram">
 </p>
@@ -129,6 +122,14 @@ A Python virtual environment was created to manage project dependencies while al
 <p align="center">
   <em>Figure 2. Robotic hand electrical wiring diagram created using AutoCAD.</em>
 </p>
+
+#### 2.3 Software Environment
+
+The software was developed using Python on a Raspberry Pi 5 running Debian Linux. Visual Studio Code and Remote SSH were used to develop, modify, and test the programs directly on the Raspberry Pi.
+
+A Python virtual environment was created to manage project dependencies while allowing access to the system-installed GPIO libraries.
+
+
 
 
 #### Software and Dependencies
