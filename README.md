@@ -602,3 +602,61 @@ The desktop shortcuts allow the user to start the robotic hand, stop the robotic
 - Stop the system if a servo stalls or produces unusual noise.
 - Stop the systemd service before running the calibration or manual testing programs.
 - Do not run multiple servo control programs simultaneously.
+
+
+## 3. Results
+
+### 3.1 Gesture Recognition Results
+
+All ten predefined gestures were successfully demonstrated using the completed robotic hand.
+
+| Command | Gesture | Result |
+|---:|---|---|
+| 0 | Fist | Successful |
+| 1 | One | Successful |
+| 2 | Peace | Successful |
+| 3 | Three | Successful |
+| 4 | Four | Successful |
+| 5 | Open Hand | Successful |
+| 6 | Hang Loose | Successful |
+| 7 | Love You | Successful |
+| 8 | OK | Successful |
+| 9 | Pointing Up | Successful |
+
+Gesture recognition was most reliable when the right hand was positioned upright with the palm facing the camera. Hand rotation and partially obstructed fingers occasionally caused incorrect recognition.
+
+### 3.2 Processing Performance
+
+During initial camera testing, the Raspberry Pi 5 achieved approximately 18.7 frames per second (FPS) at a resolution of 640 × 480 pixels.
+
+The completed system was capable of performing real-time hand tracking, gesture recognition, and servo control on a single device.
+
+The processing frame rate decreased during certain gesture transitions due to the programmed servo movement delays.
+
+### 3.3 Challenges and Limitations
+
+Several challenges were encountered during the development and testing of the robotic hand.
+
+- **Servo Calibration:** Incorrect servo angles and excessive fishing line tension initially caused the servos to stall and produce unwanted noise. Adjusting the pulse width limits and calibrating each finger individually improved operation.
+
+- **Mechanical Failure:** The ring finger servo failed during testing and required replacement.
+
+- **Hand Orientation:** Gesture recognition was less reliable when the hand was rotated or the fingers were obstructed.
+
+- **Processing Delays:** Certain gesture transitions required additional servo movement time, temporarily reducing the processing frame rate.
+
+- **Position Feedback:** The system does not measure the actual position of each robotic finger and relies on accurate servo calibration.
+
+Despite these limitations, the completed system successfully demonstrated all ten predefined gestures.
+
+### 3.4 System Demonstration
+
+The following demonstration shows the completed robotic hand recognizing and replicating hand gestures in real time using the Raspberry Pi 5.
+
+<p align="center">
+  <img src="images/robotic_hand_demo.gif" width="650" alt="Robotic hand demonstration">
+</p>
+
+<p align="center">
+  <em>Figure 4. Real-time hand gesture recognition and robotic hand control.</em>
+</p>
