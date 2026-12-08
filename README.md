@@ -660,3 +660,32 @@ The following demonstration shows the completed robotic hand recognizing and rep
 <p align="center">
   <em>Figure 4. Real-time hand gesture recognition and robotic hand control.</em>
 </p>
+
+## 4. Conclusion
+
+This project successfully demonstrated real-time hand gesture recognition and robotic hand control using a Raspberry Pi 5. By combining image processing, landmark-based gesture recognition, and PWM servo control on a single device, the need for an external computer and Arduino was eliminated. The completed system successfully replicated all ten predefined gestures and provided a standalone platform that is easy to operate, calibrate, and maintain.
+
+Future improvements could include improving gesture recognition at different hand orientations, reducing delays between gesture transitions, and implementing continuous finger tracking rather than relying on predefined gestures. Additional testing could also be performed to quantify recognition accuracy and system response time.
+
+## 5. References
+
+1. Joshua Thomas. *Arduino Robotic Hand Control*. GitHub.
+   - https://github.com/TallesSantosCUBoulder/ArduinoRoboticHandControl
+
+2. Google. *MediaPipe Hand Landmarker Documentation*.
+   - https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
+
+3. OpenCV. *VideoCapture Documentation*.
+   - https://docs.opencv.org/4.x/d8/dfe/classcv_1_1VideoCapture.html
+
+4. Raspberry Pi. *Raspberry Pi Hardware and GPIO Documentation*.
+   - https://www.raspberrypi.com/documentation/computers/raspberry-pi.html
+
+5. GPIO Zero. *Output Devices and AngularServo Documentation*.
+   - https://gpiozero.readthedocs.io/en/v2.0.1/api_output.html
+
+6. GPIO Zero. *Pin Factory and LGPIO Documentation*.
+   - https://gpiozero.readthedocs.io/en/v2.0.1/api_pins.html
+
+7. Python. *HTTP Server Documentation*.
+   - https://docs.python.org/3/library/http.server.html
