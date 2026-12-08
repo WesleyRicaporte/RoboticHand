@@ -122,6 +122,15 @@ The software was developed using Python on a Raspberry Pi 5 running Debian Linux
 
 A Python virtual environment was created to manage project dependencies while allowing access to the system-installed GPIO libraries.
 
+<p align="center">
+  <img src="images/circuit_diagram.png" width="800" alt="Robotic hand circuit diagram">
+</p>
+
+<p align="center">
+  <em>Figure 2. Robotic hand electrical wiring diagram created using AutoCAD.</em>
+</p>
+
+
 #### Software and Dependencies
 
 | Software | Version | Purpose |
@@ -187,7 +196,7 @@ flowchart TD
     L[Manual Gesture Test] --> E
 ```
 
-*Figure 2. System architecture and information flow.*
+*Figure 3. System architecture and information flow.*
 
 Unlike the original project, all processing and control operations are performed on the Raspberry Pi. This eliminates the need for serial communication between a computer and an Arduino.
 
@@ -235,7 +244,7 @@ MediaPipe Hand Landmarker uses a pretrained machine learning model to detect 21 
 </p>
 
 <p align="center">
-  <em>Figure 3. MediaPipe's 21 hand landmarks.</em>
+  <em>Figure 4. MediaPipe's 21 hand landmarks.</em>
 </p>
 
 Image Source: [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)
@@ -658,7 +667,7 @@ The following demonstration shows the completed robotic hand recognizing and rep
 </p>
 
 <p align="center">
-  <em>Figure 4. Real-time hand gesture recognition and robotic hand control.</em>
+  <em>Figure 5. Real-time hand gesture recognition and robotic hand control.</em>
 </p>
 
 ## 4. Conclusion
