@@ -123,7 +123,7 @@ The external 5V supply is not connected to the Raspberry Pi's 5V pins. Only the 
   <em>Figure 2. Robotic hand electrical wiring diagram created using AutoCAD.</em>
 </p>
 
-#### 2.3 Software Environment
+### 2.3 Software Environment
 
 The software was developed using Python on a Raspberry Pi 5 running Debian Linux. Visual Studio Code and Remote SSH were used to develop, modify, and test the programs directly on the Raspberry Pi.
 
